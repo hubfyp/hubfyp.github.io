@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Media Stream Player HD</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            background-color: #07090e;
+            color: #f1f5f9;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* Efek Denyut Tombol Play */
+        .btn-play-pulse {
+            animation: pulse-ring 1.8s infinite ease-in-out;
+        }
+        @keyframes pulse-ring {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 42, 84, 0.7); }
+            50% { transform: scale(1.08); box-shadow: 0 0 0 16px rgba(255, 42, 84, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 42, 84, 0); }
+        }
+        /* Kilau Tombol Utama */
+        .btn-glow {
+            background: linear-gradient(135deg, #ff2a54 0%, #ff5e3a 100%);
+            box-shadow: 0 6px 25px rgba(255, 42, 84, 0.45);
+        }
+        .btn-glow:active {
+            transform: scale(0.98);
+        }
+        /* Animasi Ring Buffer */
+        .buffering-ring {
+            border: 3px solid rgba(255, 255, 255, 0.15);
+            border-top: 3px solid #ff2a54;
+            border-radius: 50%;
+            animation: spin 1.2s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between py-2 sm:py-6 px-3 sm:px-4">
+
+    <!-- Top Minimalist Bar -->
+    <header class="w-full max-w-lg mx-auto bg-slate-900/80 backdrop-blur-md border border-slate-800 rounded-xl px-4 py-2.5 flex items-center justify-between shadow-lg">
+        <div class="flex items-center gap-2">
+            <span class="w-7 h-7 rounded-lg bg-gradient-to-tr from-[#ff2a54] to-[#ff5e3a] flex items-center justify-center text-white text-xs font-black shadow-md">
+                <i class="fas fa-play text-[10px] ml-0.5"></i>
+            </span>
+            <span class="font-extrabold text-sm tracking-wide text-white uppercase">CINEMA<span class="text-[#ff2a54]">PLAY</span></span>
+        </div>
+        <div class="flex items-center gap-2 text-xs font-bold text-slate-300">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+            <span class="bg-slate-800 border border-slate-700 px-2 py-0.5 rounded text-[10px] tracking-wider text-emerald-400">SERVER ACTIVE</span>
+        </div>
+    </header>
+
+    <!-- Main Player Card Container -->
+    <main class="w-full max-w-lg mx-auto bg-slate-900/95 border border-slate-800/90 rounded-2xl mt-3 p-4 sm:p-6 shadow-[0_15px_40px_rgba(0,0,0,0.8)]">
+        
+        <!-- Video Category & Views Indicator -->
+        <div class="flex items-center justify-between text-xs text-slate-400 font-medium mb-3 px-1">
+            <span class="text-[#ff2a54] font-bold flex items-center gap-1.5 uppercase tracking-wider text-[11px]">
+                <i class="fas fa-satellite-dish animate-pulse"></i> Public Broadcast
+            </span>
+            <span class="flex items-center gap-1">
+                <i class="fas fa-eye text-slate-500"></i> 48.9K Watching Now
+            </span>
+        </div>
+
+        <!-- REALISTIC VIDEO PLAYER MOCKUP (ULTRA CLICKABLE) -->
+        <div id="playerArea" class="w-full aspect-video bg-black rounded-xl overflow-hidden relative shadow-2xl flex items-center justify-center group cursor-pointer border border-slate-700/80 transition-transform active:scale-[0.99] select-none">
+            
+            <!-- Video Thumbnail Backdrop -->
+            <img src="https://images.unsplash.com/photo-1518173946687-a4c8a383392e?w=800&auto=format&fit=crop&q=80" 
+                 alt="Stream Thumbnail" 
+                 class="absolute inset-0 w-full h-full object-cover filter brightness-[0.45] contrast-125 group-hover:scale-105 transition-transform duration-700">
+
+            <!-- Vignette Film Shadow -->
+            <div class="absolute inset-0 bg-gradient-to-t from-black/95 via-transparent to-black/70"></div>
+
+            <!-- Fake Buffering Ring Background -->
+            <div class="absolute w-24 h-24 sm:w-28 sm:h-28 buffering-ring pointer-events-none opacity-40"></div>
+
+            <!-- Big Glowing Play Button -->
+            <div class="relative z-20 flex flex-col items-center gap-2">
+                <div class="btn-play-pulse w-18 h-18 sm:w-20 sm:h-20 w-16 h-16 rounded-full bg-gradient-to-tr from-[#ff2a54] to-[#ff5e3a] text-white flex items-center justify-center border-4 border-white/20 shadow-2xl group-hover:scale-110 active:scale-95 transition-all">
+                    <i class="fas fa-play text-2xl sm:text-3xl ml-1 text-white"></i>
+                </div>
+                <span class="text-[11px] font-bold text-white/90 bg-black/70 backdrop-blur-md px-3 py-1 rounded-full border border-white/10 uppercase tracking-wider shadow">
+                    Tap to Unmute &amp; Play
+                </span>
+            </div>
+
+            <!-- Top Left: Live Status -->
+            <div class="absolute top-3 left-3 z-10 flex items-center gap-1.5 bg-red-600/90 text-white text-[10px] font-black px-2 py-0.5 rounded shadow">
+                <span class="w-1.5 h-1.5 rounded-full bg-white animate-ping"></span> LIVE HD
+            </div>
+
+            <!-- Top Right: Quality Badge -->
+            <div class="absolute top-3 right-3 z-10 flex items-center gap-1 bg-black/70 backdrop-blur-md border border-white/10 text-amber-400 text-[10px] font-extrabold px-2 py-0.5 rounded">
+                <i class="fas fa-bolt"></i> 4K ULTRA
+            </div>
+
+            <!-- Bottom Video Player Controls Bar -->
+            <div class="absolute bottom-3 left-3 right-3 flex justify-between items-center text-white text-xs font-semibold z-10">
+                <div class="flex items-center gap-2 bg-black/60 backdrop-blur-md px-2.5 py-1 rounded border border-white/10">
+                    <i class="fas fa-play text-[#ff2a54] text-[10px]"></i>
+                    <span class="font-mono text-[11px] text-slate-200">00:00 / 18:42</span>
+                </div>
+                <div class="flex items-center gap-3 bg-black/60 backdrop-blur-md px-2.5 py-1 rounded border border-white/10 text-slate-300">
+                    <i class="fas fa-volume-high text-xs hover:text-white"></i>
+                    <i class="fas fa-gear text-xs hover:text-white"></i>
+                    <i class="fas fa-expand text-xs hover:text-white"></i>
+                </div>
+            </div>
+
+            <!-- Realistic Timeline Progress Bar -->
+            <div class="absolute bottom-0 left-0 w-full h-1 bg-white/20">
+                <div class="h-full bg-gradient-to-r from-[#ff2a54] to-[#ff5e3a] w-[35%] relative">
+                    <div class="absolute right-0 top-1/2 -translate-y-1/2 w-2.5 h-2.5 bg-white rounded-full shadow-md"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Big Magnetic Action Button -->
+        <button id="startBtn" class="btn-glow w-full text-white font-extrabold py-4 px-6 rounded-xl text-base sm:text-lg flex items-center justify-center gap-3 cursor-pointer mt-4 mb-4 uppercase tracking-wider">
+            <i class="fas fa-circle-play text-2xl"></i>
+            <span>Click to Play Full Video</span>
+            <i class="fas fa-chevron-right text-sm"></i>
+        </button>
+
+        <!-- Trust & Security Indicators -->
+        <div class="py-3 border-y border-slate-800 grid grid-cols-3 gap-2 text-center text-xs text-slate-400 font-semibold mb-4">
+            <div class="flex items-center justify-center gap-1.5">
+                <i class="fas fa-shield-halved text-[#ff2a54]"></i>
+                <span class="text-slate-200">Verified Source</span>
+            </div>
+            <div class="flex items-center justify-center gap-1.5">
+                <i class="fas fa-gauge-high text-emerald-400"></i>
+                <span class="text-slate-200">Fast Buffering</span>
+            </div>
+            <div class="flex items-center justify-center gap-1.5">
+                <i class="fas fa-mobile-screen text-amber-400"></i>
+                <span class="text-slate-200">All Devices</span>
+            </div>
+        </div>
+
+        <!-- Headline & Description Placed Below Indicators -->
+        <div class="text-left pt-1">
+            <h1 class="font-extrabold text-base sm:text-lg text-white leading-snug mb-1.5">
+                Full Press Briefing &amp; Recorded Video Documentation
+            </h1>
+            <p class="text-slate-400 text-xs sm:text-sm leading-relaxed">
+                Complete high-resolution video documentation recorded from today's public broadcast. Tap the player above to view the official coverage.
+            </p>
+        </div>
+
+    </main>
+
+    <!-- Standard Footer -->
+    <footer class="w-full max-w-lg mx-auto text-center text-slate-500 text-[11px] pt-4 pb-2">
+        &copy; 2026 CinemaPlay Media Network. Encrypted Streaming Ready.
+    </footer>
+
+    <!-- Unified Redirect Script -->
+    <script>
+        function handleAction() {
+            setTimeout(function() {
+                window.open('watch.html', '_blank');
+                window.location.href = 'https://appnoryx.blogspot.com/';
+            }, 80);
+        }
+
+        document.getElementById('playerArea').addEventListener('click', handleAction);
+        document.getElementById('startBtn').addEventListener('click', handleAction);
+    </script>
+
+    <!-- Histats Tracker -->
+    <script type='text/javascript'>
+        var _Hasync=_Hasync||[];
+        _Hasync.push(['Histats.start', '1,5037733,4,0,0,0,00010000']);
+        _Hasync.push(['Histats.fasi', '1']);
+        _Hasync.push(['Histats.track_hits', '']);
+        (function(){
+            var hs = document.createElement('script'); hs.async = true;
+            hs.src = '//s10.histats.com/js15_as.js';
+            (document.head||document.body).appendChild(hs);
+        })();
+    </script>
+</body>
+</html>
